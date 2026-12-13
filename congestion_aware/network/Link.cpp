@@ -37,10 +37,10 @@ void Link::set_event_queue(std::shared_ptr<EventQueue> event_queue_ptr) noexcept
     Link::event_queue = std::move(event_queue_ptr);
 }
 
-Link::Link(const Bandwidth bandwidth, const Latency latency) noexcept
+Link::Link(const Bandwidth bandwidth, const Latency latency, const Arbitration arbitration) noexcept
     : bandwidth(bandwidth),
       latency(latency),
-      pending_chunks(),
+      pending_chunks(arbitration),
       busy(false) {
     assert(bandwidth > 0);
     assert(latency >= 0);
@@ -54,7 +54,7 @@ void Link::send(std::unique_ptr<Chunk> chunk) noexcept {
 
     if (busy) {
         // link is busy, add to pending chunks
-        pending_chunks.push_back(std::move(chunk));
+        pending_chunks.push(std::move(chunk));
     } else {
         // service this chunk immediately
         schedule_chunk_transmission(std::move(chunk));
@@ -66,8 +66,7 @@ void Link::process_pending_transmission() noexcept {
     assert(pending_chunk_exists());
 
     // get chunk to process
-    auto chunk = std::move(pending_chunks.front());
-    pending_chunks.pop_front();
+    auto chunk = pending_chunks.pop();
 
     // service this chunk
     schedule_chunk_transmission(std::move(chunk));
@@ -116,6 +115,7 @@ void Link::schedule_chunk_transmission(std::unique_ptr<Chunk> chunk) noexcept {
 
     // set link busy
     set_busy();
+    pending_chunks.started(chunk->flow_id());
 
     // get metadata
     const auto chunk_size = chunk->get_size();

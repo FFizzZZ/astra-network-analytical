@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 #include "common/EventQueue.h"
 #include "common/Type.h"
 #include "congestion_aware/Type.h"
+#include "congestion_aware/Chunk.h"
+#include "congestion_aware/PendingChunks.h"
 #include <memory>
 
 using namespace NetworkAnalytical;
@@ -19,6 +21,7 @@ namespace NetworkAnalyticalCongestionAware {
  */
 class Link {
   public:
+    using Arbitration = PendingChunks::Arbitration;
     /**
      * Callback to be called when a link becomes free.
      *  - If the link has pending chunks, process the first one.
@@ -41,7 +44,7 @@ class Link {
      * @param bandwidth bandwidth of the link
      * @param latency latency of the link
      */
-    Link(Bandwidth bandwidth, Latency latency) noexcept;
+    Link(Bandwidth bandwidth, Latency latency, Arbitration arbitration = Arbitration::Fifo) noexcept;
 
     /**
      * Try to send a chunk through the link.
@@ -89,7 +92,7 @@ class Link {
     Latency latency;
 
     /// queue of pending chunks
-    std::list<std::unique_ptr<Chunk>> pending_chunks;
+    PendingChunks pending_chunks;
 
     /// flag to indicate if the link is busy
     bool busy;

@@ -19,6 +19,8 @@ namespace NetworkAnalyticalCongestionAware {
  */
 class Chunk {
   public:
+    // An opaque identity shared by chunks of one transfer.
+    struct Flow {};
     /**
      * Callback to be invoked when a chunk arrives at the next device.
      *   - if the chunk arrived at its destination, the final callback is invoked
@@ -36,7 +38,10 @@ class Chunk {
      * @param callback: callback to be invoked when the chunk arrives destination
      * @param callback_arg: argument of the callback
      */
-    Chunk(ChunkSize chunk_size, Route route, Callback callback, CallbackArg callback_arg) noexcept;
+    Chunk(ChunkSize chunk_size, Route route, Callback callback, CallbackArg callback_arg,
+          std::shared_ptr<Flow> flow = nullptr) noexcept;
+
+    [[nodiscard]] const std::shared_ptr<Flow>& flow_id() const noexcept { return flow; }
 
     /**
      * Get the current sitting device of the chunk
@@ -94,6 +99,7 @@ class Chunk {
 
     /// argument of the callback
     CallbackArg callback_arg;
+    std::shared_ptr<Flow> flow;
 };
 
 }  // namespace NetworkAnalyticalCongestionAware

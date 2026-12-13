@@ -19,6 +19,20 @@ This simulator is developed as a part of the [ASTRA-sim](https://github.com/astr
 | format | [![format](https://github.com/astra-sim/astra-network-analytical/actions/workflows/check-clang-format.yml/badge.svg?branch=main)](https://github.com/astra-sim/astra-network-analytical/actions/workflows/check-clang-format.yml) |
 
 ## Documentation
+
+Congestion-aware Links delegate pending work to `PendingChunks`. FIFO remains
+the default and does not allocate message-group queues. Chunks can share an
+opaque Flow for optional round-robin arbitration; serialization, propagation
+and occupancy retain the original Link lifecycle.
+
+Run the native topology and queue compatibility tests from the repository root:
+
+```bash
+cmake -S test -B test/build -DBUILDTARGET=congestion_aware
+cmake --build test/build -j2
+ctest --test-dir test/build --output-on-failure
+```
+
 - [Analytical Network Simulator Documentation](https://astra-sim.github.io/astra-network-analytical-docs/index.html)
 - [ASTRA-sim Documentation](https://astra-sim.github.io/astra-sim-docs/index.html)
 

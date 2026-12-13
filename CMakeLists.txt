@@ -79,7 +79,7 @@ if (BUILDTARGET STREQUAL "all" OR BUILDTARGET STREQUAL "congestion_unaware")
 endif ()
 
 # Compile Congestion Aware Backend
-if (BUILDTARGET STREQUAL "all" OR BUILDTARGET STREQUAL "congestion_aware")
+if (BUILDTARGET STREQUAL "all" OR BUILDTARGET STREQUAL "congestion_aware" OR NETWORK_BACKEND_BUILD_AS_LIBRARY)
     if (NETWORK_BACKEND_BUILD_AS_LIBRARY)
         add_library(Analytical_Congestion_Aware STATIC ${srcs_congestion_aware} ${srcs_common})
 
